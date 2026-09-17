@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: chronopulse-db
+
+    environment:
+      POSTGRES_DB: chronopulse
+      POSTGRES_USER: chronopulse
+      POSTGRES_PASSWORD: chronopulse
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chronopulse -d chronopulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  web:
+    build: .
+    container_name: chronopulse-web
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      DATABASE_URL: postgresql://chronopulse:chronopulse@db:5432/chronopulse
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

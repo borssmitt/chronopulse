@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ChronoPulse</title>
+</head>
+
+<body>
+
+    <h1>ChronoPulse</h1>
+
+    <p>FastAPI Time Monitoring Service</p>
+
+    <h2>Latest records</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Timezone</th>
+                <th>Local Time</th>
+                <th>UTC Time</th>
+                <th>Weekday</th>
+                <th>Unix Timestamp</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.id }}</td>
+                <td>{{ record.timezone }}</td>
+                <td>{{ record.local_time }}</td>
+                <td>{{ record.utc_time }}</td>
+                <td>{{ record.weekday }}</td>
+                <td>{{ record.unix_timestamp }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+
+</html>
