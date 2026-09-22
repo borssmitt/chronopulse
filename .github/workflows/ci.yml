@@ -1,4 +1,4 @@
-name: ChronoPulse_CI
+name: ChronoPulse_CI/CD
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
 
 jobs:
   test:
+    name: CI-test
     runs-on: ubuntu-latest
 
     steps:
@@ -20,7 +21,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python_version: "3.13"
+          python-version: "3.12"
           cache: "pip"
 
       - name: Install dependencies
@@ -33,3 +34,29 @@ jobs:
           python -m py_compile app/main.py
           python -m py_compile app/database.py
           python -m py_compile app/models.py
+  deploy:
+    name: CD_Deploy
+    needs: test
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DO_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.DO_HOST}}" >> ~/.ssh/known_hosts
+
+      - name: Deploy to DO
+        run: |
+          ssh "${{ secrets.DO_USER}}@${{ secrets.DO_HOST }}" << 'EOF'
+            set -e
+
+            cd /home/deploy/chronopulse
+            git pull --ff-only origin main
+            docker compose up -d --build
+            docker compose ps
+          EOF
